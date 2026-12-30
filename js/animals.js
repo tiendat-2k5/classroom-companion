@@ -24,20 +24,32 @@ const descriptions = [
   ['Sức mạnh ngân hà hội tụ trong một linh thú.', 'Vị vua công minh của vùng đất trên mây.', 'Ngọn lửa đen tượng trưng cho ý chí bất khuất.', 'Sinh ra từ những vì sao và phép màu.', 'Người bảo hộ bí ẩn của ánh trăng và bình yên.']
 ];
 
-const BASE_ANIMALS = names.flatMap((row, r) => row.map((name, c) => ({
-  id: `animal-${String(r * 5 + c + 1).padStart(2, '0')}`,
+// Khai báo media riêng tại đây. image: null nghĩa là con thú chỉ dùng WebM.
+const ANIMAL_MEDIA = {
+  'animal-26': { image: null, video: './assets/animals/animal_26.webm' },
+  'animal-30': { image: null, video: './assets/animals/animal_30.webm' },
+  // 'animal-02': { image: './assets/animals/animal_02.webp', video: './assets/animals/animal_02.webm' }
+};
+
+const BASE_ANIMALS = names.flatMap((row, r) => row.map((name, c) => {
+  const id = `animal-${String(r * 5 + c + 1).padStart(2, '0')}`;
+  const media = ANIMAL_MEDIA[id] || {};
+  return {
+  id,
   name,
   rarity: RARITIES[r].id,
   rarityLabel: RARITIES[r].label,
   rarityColor: RARITIES[r].color,
   stage: r + 1,
   description: descriptions[r][c],
-  image: `./assets/animals/animal_${String(r * 5 + c + 1).padStart(2, '0')}.webp`
-})));
+  image: media.image === null ? null : (media.image || `./assets/animals/animal_${String(r * 5 + c + 1).padStart(2, '0')}.webp`),
+  video: media.video || null
+  };
+}));
 
 // Add new creatures here. Add the matching image under assets/animals/ and append one object.
 const EXTRA_ANIMALS = [
-  // Example: { id: 'animal-31', name: 'Tên thú mới', rarity: 'mythic', rarityLabel: 'Thần thoại', rarityColor: '#ff7cba', stage: 6, description: 'Một câu mô tả ngắn.', image: './assets/animals/animal_31.webp' }
+  // Example chỉ có WebM: { id: 'animal-31', name: 'Tên thú mới', rarity: 'mythic', rarityLabel: 'Thần thoại', rarityColor: '#ff7cba', stage: 6, description: 'Một câu mô tả ngắn.', image: null, video: './assets/animals/animal_31.webm' }
 ];
 
 export const ANIMALS = [...BASE_ANIMALS, ...EXTRA_ANIMALS];

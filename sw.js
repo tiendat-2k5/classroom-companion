@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lop-hoc-vui-v1';
+const CACHE_NAME = 'lop-hoc-vui-v2';
 const CORE_ASSETS = [
   './', './index.html', './styles.css', './manifest.webmanifest', './js/app.js',
   './js/animals.js', './js/storage.js', './js/firebase-sync.js', './firebase-config.js',
@@ -28,14 +28,19 @@ const CORE_ASSETS = [
   './assets/animals/animal_23.webp',
   './assets/animals/animal_24.webp',
   './assets/animals/animal_25.webp',
-  './assets/animals/animal_26.webp',
+  './assets/animals/animal_26.webm',
   './assets/animals/animal_27.webp',
   './assets/animals/animal_28.webp',
   './assets/animals/animal_29.webp',
   './assets/animals/animal_30.webp'
 ];
+function cacheAvailableAssets(cache) {
+  return Promise.all(CORE_ASSETS.map(asset => cache.add(asset).catch(error => {
+    console.warn('[SW] Bỏ qua asset không tồn tại:', asset, error);
+  })));
+}
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cacheAvailableAssets(cache)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));

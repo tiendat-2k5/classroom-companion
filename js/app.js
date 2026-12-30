@@ -144,6 +144,7 @@ function render() {
       </footer>
     </main>`;
   hydrateAvatarImages();
+  activateAnimalVideos();
 }
 
 function routeTitle() { return ({ home:'Tổng quan lớp học', rewards:'Góc phần thưởng', settings:'Cài đặt & dữ liệu' })[route] || 'Lớp Học Vui'; }
@@ -247,7 +248,7 @@ function renderCollectionTab(cls) {
   const student=studentById(cls,sid); const collection=cls.collections?.[sid]||{animalIds:[],shards:0,rolls:0,premiumPity:0};
   return `<div class="section-heading compact"><div><div class="eyebrow">DEX / GALLERY</div><h2>Sổ sưu tập</h2><p class="muted">Mỗi học sinh có bộ sưu tập riêng. Thú trùng được đổi thành mảnh sao.</p></div><select class="student-picker" data-action="select-gallery-student">${cls.students.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
     <div class="collection-summary"><div class="collection-avatar">${avatarMarkup(student,cls)}</div><div><b>${esc(student.name)}</b><p>Đã mở khóa <strong>${collection.animalIds.length}/${ANIMALS.length}</strong> thú · <strong>${collection.shards||0}</strong> mảnh sao</p></div><div class="collection-progress"><div class="progress-track"><i style="width:${collection.animalIds.length/ANIMALS.length*100}%"></i></div><small>${Math.round(collection.animalIds.length/ANIMALS.length*100)}% hoàn thành Dex</small></div></div>
-    <div class="dex-grid">${ANIMALS.map(animal=>{const unlocked=collection.animalIds.includes(animal.id);return `<div class="dex-item ${unlocked?'unlocked':'locked'}" style="--rarity:${animal.rarityColor}"><div class="dex-art">${unlocked?`<img src="${animal.image}" alt="${esc(animal.name)}">`:'<span>?</span>'}</div><b>${unlocked?esc(animal.name):'Chưa khám phá'}</b>${rarityBadge(animal.rarity)}</div>`}).join('')}</div>`;
+    <div class="dex-grid">${ANIMALS.map(animal=>{const unlocked=collection.animalIds.includes(animal.id);return `<div class="dex-item ${unlocked?'unlocked':'locked'}" style="--rarity:${animal.rarityColor}"><div class="dex-art">${unlocked?animalMediaMarkup(animal):'<span>?</span>'}</div><b>${unlocked?esc(animal.name):'Chưa khám phá'}</b>${rarityBadge(animal.rarity)}</div>`}).join('')}</div>`;
 }
 
 function renderRewards() {
@@ -276,8 +277,74 @@ function renderSettings() {
         <form id="gemini-settings-form" class="gemini-form"><label>Worker endpoint<input name="endpoint" type="url" value="${esc(state.settings.geminiEndpoint)}" placeholder="https://your-worker.your-subdomain.workers.dev"></label><label>Mã truy cập Worker<input name="token" type="password" value="${esc(state.settings.geminiToken)}" placeholder="APP_TOKEN đã cấu hình trên Worker"></label><div class="form-actions"><button class="btn btn-primary" type="submit">Lưu thiết lập Gemini</button><span class="muted form-hint">Mặc định model: gemini-3.1-flash-lite</span></div></form>
         <div class="helper-box warning">Chỉ gửi các dữ liệu nhận xét cần thiết, không gửi ảnh học sinh. Khi bật AI, tên học sinh và nội dung nhận xét sẽ được gửi đến Worker và Google Gemini. Không đặt Gemini API key trực tiếp trong mã nguồn GitHub Pages.</div>
       </section>
+      <section class="settings-card wide developer-preview-card"><div class="settings-card-heading"><span class="settings-icon purple">✦</span><div><h3>Xem trước thú dành cho nhà phát triển</h3><p>Xem toàn bộ ảnh thú, kể cả thú chưa mở khóa. Ảnh động sẽ tự chạy trong bảng xem trước.</p></div></div><button class="btn btn-outline" data-action="preview-animals">Mở bảng xem trước</button></section>
       <section class="settings-card wide danger-zone"><div><h3>Xóa toàn bộ dữ liệu trên thiết bị này</h3><p>Chỉ dùng khi đã có bản sao lưu. Thao tác này không tự xóa dữ liệu đã đồng bộ trên Firebase.</p></div><button class="btn btn-danger" data-action="clear-local">Xóa dữ liệu cục bộ</button></section>
     </div>`;
+}
+
+function openAnimalPreview() {
+  modal(`${modalHeader('Xem trước toàn bộ thú','Bấm vào một con thú để chạy thử hiệu ứng mở trứng với đúng con đã chọn.')}
+    <div class="developer-preview-grid">${ANIMALS.map(animal=>`<article class="dex-item unlocked" data-action="preview-animal" data-id="${esc(animal.id)}" title="Bấm để xem mở trứng"><div class="dex-art">${animalMediaMarkup(animal, false)}</div><b>${esc(animal.name)}</b>${rarityBadge(animal.rarity)}</article>`).join('')}</div>`, 'developer-preview-modal');
+  activateAnimalVideos();
+}
+
+function animalMediaMarkup(animal, withSound = true) {
+  const video = animal.video || '';
+  const image = animal.image ? `<img src="${esc(animal.image)}" alt="${esc(animal.name)}">` : '';
+  return `<div class="animal-media" data-animal-media data-video-sound="${withSound?'true':'false'}" data-video-src="${esc(video)}">${image}<video playsinline preload="metadata" aria-label="${esc(animal.name)}"></video></div>`;
+}
+
+function activateAnimalVideos(root = document) {
+  root.querySelectorAll?.('[data-animal-media]').forEach(media => {
+    if (media.dataset.videoReady) return;
+    media.dataset.videoReady = 'true';
+    const video = media.querySelector('video');
+    const image = media.querySelector('img');
+    const src = media.dataset.videoSrc;
+    if (!video || !src) return;
+    video.muted = media.dataset.videoSound !== 'true';
+    video.src = src;
+    video.addEventListener('loadeddata', () => {
+      media.classList.add('has-video');
+      applyAnimalGlow(video, media.closest('.gacha-overlay') || media);
+      video.play().catch(() => {});
+    }, { once: true });
+    video.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      const loopStart = Math.min(6, Math.max(0, video.duration - 4));
+      const loopEnd = Math.min(10, video.duration);
+      if (video.currentTime >= loopEnd - .08) {
+        video.currentTime = loopStart;
+        video.play().catch(() => {});
+      }
+    });
+    video.addEventListener('error', () => media.classList.add('video-fallback'), { once: true });
+    if (image?.complete) applyAnimalGlow(image, media.closest('.gacha-overlay') || media);
+  });
+}
+
+function openDeveloperGachaPreview(animal) {
+  const overlay=document.createElement('div'); overlay.className='gacha-overlay developer-gacha-preview'; overlay.id='gacha-overlay';
+  overlay.innerHTML=`<div class="gacha-stage"><div class="gacha-kicker">DEVELOPER PREVIEW</div><h2>Xem thử ${esc(animal.name)}</h2><div class="egg-stage"><div class="egg-halo"></div><svg class="egg-cracks" viewBox="0 0 150 190" aria-hidden="true"><path d="M72 28 61 61 75 79 62 104 78 119 66 157M62 61 42 75M75 79 101 67M78 119 105 137M66 157 48 168"/><path d="M82 35 94 58 84 83 99 101 88 126 98 158M94 58 111 49M84 83 62 78M88 126 114 116"/></svg><div class="egg-object">🥚</div><div class="egg-particles">✦　✧　✦</div></div><p class="gacha-message">Trứng đang rung lắc…</p><div class="gacha-progress"><i></i></div></div>`;
+  overlay.addEventListener('click',event=>{if(event.target.closest('[data-action="close-preview"]')) overlay.remove();});
+  document.body.appendChild(overlay);
+  if(state.settings.sound) playShakeSound();
+  setTimeout(()=>{
+    const eggStage=overlay.querySelector('.egg-stage');
+    overlay.classList.add(`rarity-${animal.rarity}`); eggStage.classList.add(`rarity-${animal.rarity}`,'cracked');
+    overlay.querySelector('.gacha-message').textContent=`Vết nứt đang phát sáng… ${animal.rarity.toUpperCase()}`;
+    if(state.settings.sound) playCrackSound(animal.rarity);
+    setTimeout(()=>{
+      overlay.querySelector('.egg-object').textContent='💥'; eggStage.classList.remove('cracked'); eggStage.classList.add('burst');
+      overlay.querySelector('.gacha-message').textContent='TING! Một người bạn mới xuất hiện!';
+      if(state.settings.sound) playPopSound(animal.rarity);
+      setTimeout(()=>{
+        overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">DEVELOPER PREVIEW</div><h2>Đã chọn ${esc(animal.name)}</h2><div class="result-animal">${animalMediaMarkup(animal)}</div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><button class="btn btn-primary result-button" data-action="close-preview">Đóng xem thử ${icon('sparkles')}</button></div>`;
+        activateAnimalVideos(overlay);
+        if(state.settings.sound) playCelebrateSound(animal.rarity);
+      },850);
+    },1000);
+  },2700);
 }
 
 async function hydrateAvatarImages() {
@@ -409,11 +476,8 @@ function openGachaAnimation(cls, student, ticket, returnToClass=false) {
       overlay.querySelector('.gacha-message').textContent='TING! Một người bạn mới xuất hiện!';
       if(state.settings.sound) playPopSound(animal.rarity);
       setTimeout(()=>{
-      overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">${result.guaranteed?'BẢO HIỂM ĐÃ KÍCH HOẠT':'YOU GOT A NEW FRIEND'}</div><h2>${result.duplicate?'Trùng thú! Nhận mảnh sao':'Chúc mừng bạn!'}</h2><div class="result-animal"><img src="${animal.image}" alt="${esc(animal.name)}"></div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><div class="duplicate-note">${result.duplicate?`Thú này đã có trong bộ sưu tập. Bạn nhận được +${result.shards} mảnh sao.`:'Đã thêm vào sổ sưu tập của bạn!'}</div><button class="btn btn-primary result-button" data-action="close-gacha" data-return-view="${returnToClass?'class':'rewards'}" data-class="${esc(cls.id)}">${returnToClass?'Về lớp học':'Tuyệt vời!'} ${icon('sparkles')}</button></div>`;
-      const animalImage=overlay.querySelector('.result-animal img');
-      const updateAnimalGlow=()=>applyAnimalGlow(animalImage,overlay);
-      animalImage.addEventListener('load',updateAnimalGlow,{once:true});
-      if(animalImage.complete) updateAnimalGlow();
+      overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">${result.guaranteed?'BẢO HIỂM ĐÃ KÍCH HOẠT':'YOU GOT A NEW FRIEND'}</div><h2>${result.duplicate?'Trùng thú! Nhận mảnh sao':'Chúc mừng bạn!'}</h2><div class="result-animal">${animalMediaMarkup(animal)}</div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><div class="duplicate-note">${result.duplicate?`Thú này đã có trong bộ sưu tập. Bạn nhận được +${result.shards} mảnh sao.`:'Đã thêm vào sổ sưu tập của bạn!'}</div><button class="btn btn-primary result-button" data-action="close-gacha" data-return-view="${returnToClass?'class':'rewards'}" data-class="${esc(cls.id)}">${returnToClass?'Về lớp học':'Tuyệt vời!'} ${icon('sparkles')}</button></div>`;
+      activateAnimalVideos(overlay);
       if(state.settings.sound) playCelebrateSound(animal.rarity);
       persist({rerender:false});
       },850);
@@ -492,10 +556,16 @@ async function requestGeminiComments(cls, sessionNo) {
   const endpoint=state.settings.geminiEndpoint.trim(); const token=state.settings.geminiToken.trim();
   if(!endpoint||!token){showToast('Hãy cấu hình Worker endpoint và mã truy cập trong Cài đặt.','error');return;}
   const button=document.querySelector(`[data-action="ai-comments"][data-session="${sessionNo}"]`); if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Đang viết…';}
-  const students=cls.students.map(student=>{
+  const students=cls.students.flatMap(student=>{
     const record=getRecord(cls,sessionNo,student.id);
+    if(!record) return [];
     return {studentId:student.id,name:student.name,attitude:record?.attitude||'not_assessed',attitudeReason:record?.attitudeReason||'',assembly:cls.type==='robotic'?(record?.assembly||'not_assessed'):'not_applicable',assemblyReason:record?.assemblyReason||'',programming:record?PROGRAMMING_LABELS[Number(record.programming)]:'not_assessed',programmingReason:record?.programmingReason||'',note:record?.note||''};
   });
+  if(!students.length){
+    showToast('Chưa có học sinh nào có dữ liệu đánh giá ở buổi này.','error');
+    if(button){button.disabled=false;button.textContent='✦ Viết lại bằng Gemini';}
+    return;
+  }
   try{
     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-app-token':token},body:JSON.stringify({className:cls.name,sessionNo,date:getSessionDate(cls,sessionNo),classType:cls.type,students})});
     const data=await response.json(); if(!response.ok) throw new Error(data.error||`HTTP ${response.status}`);
@@ -636,6 +706,8 @@ function handleAction(action, el) {
     case 'close-gacha': document.querySelector('#gacha-overlay')?.remove();route='rewards';render();break;
     case 'close-modal': closeModal();break;
     case 'export-backup': doExportBackup();break;
+    case 'preview-animals': openAnimalPreview();break;
+    case 'preview-animal': {const animal=ANIMALS.find(item=>item.id===el.dataset.id);if(animal)openDeveloperGachaPreview(animal);break;}
     case 'cloud-signout': signOut().then(()=>showToast('Đã đăng xuất Firebase.')).catch(e=>showToast(e.message,'error'));break;
     case 'clear-local': if(confirm('Xóa toàn bộ dữ liệu đang lưu trên thiết bị này? Hãy chắc chắn bạn đã sao lưu.')){localStorage.removeItem('lop-hoc-vui-state-v1');state=freshState();avatarUrls.forEach(u=>URL.revokeObjectURL(u));avatarUrls.clear();closeModal();persist({sync:false});showToast('Đã xóa dữ liệu cục bộ.');}break;
   }

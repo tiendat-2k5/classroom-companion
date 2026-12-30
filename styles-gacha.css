@@ -82,6 +82,37 @@
   isolation: isolate;
 }
 
+/* Video WebM alpha: ảnh WebP vẫn nằm dưới làm ảnh dự phòng khi video chưa có/không phát được. */
+.animal-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.animal-media img,
+.animal-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.animal-media video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.animal-media.has-video video {
+  opacity: 1;
+  transform: scale(1.5);
+  transform-origin: center;
+}
+.animal-media.has-video img { opacity: 0; }
+
 .result-animal::before {
   content: '';
   position: absolute;

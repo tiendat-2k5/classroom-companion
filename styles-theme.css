@@ -123,3 +123,32 @@ body[data-theme="dark"] .student-egg-row.has-eggs {
   background: #4a3925;
   color: #ffd889;
 }
+
+.developer-preview-modal {
+  width: min(100%, 980px);
+}
+
+.developer-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 11px;
+  max-height: 68vh;
+  overflow: auto;
+  padding: 2px;
+}
+
+.developer-preview-grid .dex-item {
+  min-width: 0;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.developer-preview-grid .dex-item:hover {
+  transform: translateY(-3px);
+  border-color: #bdb2f1;
+  box-shadow: 0 10px 24px rgba(56, 46, 106, .14);
+}
+
+@media (max-width: 800px) {
+  .developer-preview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
