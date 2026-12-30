@@ -1,0 +1,101 @@
+.egg-cracks {
+  position: absolute;
+  width: 150px;
+  height: 190px;
+  z-index: 4;
+  color: var(--crack-color, #ffe8a0);
+  opacity: 0;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.egg-cracks path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.egg-stage.cracked .egg-object {
+  animation: none;
+  filter: drop-shadow(0 0 18px var(--crack-color, #ffe8a0)) drop-shadow(0 14px 20px #08061580);
+}
+
+.egg-stage.cracked .egg-cracks {
+  opacity: 1;
+  animation: crack-glow .8s ease-in-out infinite alternate;
+}
+
+.egg-stage.rarity-common { --crack-color: #d7e1ef; }
+.egg-stage.rarity-uncommon { --crack-color: #56e0b5; }
+.egg-stage.rarity-rare { --crack-color: #63b7ff; }
+.egg-stage.rarity-epic { --crack-color: #c58cff; }
+.egg-stage.rarity-legendary { --crack-color: #ffd45e; }
+.egg-stage.rarity-mythic { --crack-color: #ff70c7; }
+
+/* The rarity color now fills the whole egg-opening space, not only the aura around the animal. */
+.gacha-overlay.rarity-common {
+  background: radial-gradient(circle at 50% 42%, #56637b 0%, #2d2946 42%, #18162a 78%);
+}
+.gacha-overlay.rarity-uncommon {
+  background: radial-gradient(circle at 50% 42%, #4a9f91 0%, #31596a 35%, #242642 68%, #151426 100%);
+}
+.gacha-overlay.rarity-rare {
+  background: radial-gradient(circle at 50% 42%, #6b9fe0 0%, #4d638f 37%, #292b52 68%, #141326 100%);
+}
+.gacha-overlay.rarity-epic {
+  background: radial-gradient(circle at 50% 42%, #ad86e8 0%, #765caa 33%, #443267 65%, #171329 100%);
+}
+.gacha-overlay.rarity-legendary {
+  background: radial-gradient(circle at 50% 42%, #ffe49a 0%, #d49a64 28%, #865b79 58%, #292044 84%, #121020 100%);
+}
+.gacha-overlay.rarity-mythic {
+  background: radial-gradient(circle at 50% 42%, #ffc5ed 0%, #e17fca 25%, #9b5cae 49%, #4c326e 73%, #151022 100%);
+}
+.gacha-overlay.rarity-epic:before,
+.gacha-overlay.rarity-legendary:before,
+.gacha-overlay.rarity-mythic:before,
+.gacha-overlay.rarity-epic:after,
+.gacha-overlay.rarity-legendary:after,
+.gacha-overlay.rarity-mythic:after {
+  border-color: #ffffff66;
+  box-shadow: 0 0 45px var(--space-glow, #ffffff22), inset 0 0 45px var(--space-glow, #ffffff12);
+}
+.gacha-overlay.rarity-epic { --space-glow: #c58cff88; }
+.gacha-overlay.rarity-legendary { --space-glow: #ffd45eaa; }
+.gacha-overlay.rarity-mythic { --space-glow: #ff70c7cc; }
+.gacha-overlay.rarity-legendary:after,
+.gacha-overlay.rarity-mythic:after { width: 110vw; height: 110vw; }
+
+@keyframes crack-glow {
+  from { transform: scale(.98); filter: drop-shadow(0 0 5px currentColor); }
+  to { transform: scale(1.04); filter: drop-shadow(0 0 15px currentColor); }
+}
+
+.result-aura {
+  width: 370px;
+  height: 370px;
+  background: radial-gradient(circle, var(--animal-glow, var(--aura, #ffcf6a55)) 0%, transparent 72%);
+}
+
+.result-animal {
+  isolation: isolate;
+}
+
+.result-animal::before {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--animal-glow, transparent);
+  filter: blur(24px);
+  opacity: .92;
+  transform: scale(1.3);
+  animation: animal-glow-pulse 1.7s ease-in-out infinite alternate;
+}
+
+@keyframes animal-glow-pulse {
+  from { opacity: .55; transform: scale(1.12); }
+  to { opacity: .95; transform: scale(1.38); }
+}

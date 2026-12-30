@@ -1,0 +1,125 @@
+body[data-theme="dark"] {
+  --bg: #11121c;
+  --surface: #1b1c2a;
+  --surface-2: #171825;
+  --ink: #f4f2ff;
+  --muted: #aaa8bd;
+  --line: #34354a;
+  --purple-light: #2d2850;
+  --shadow: 0 12px 35px rgba(0, 0, 0, .28);
+}
+
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .topbar,
+body[data-theme="dark"] .class-card,
+body[data-theme="dark"] .stat-card,
+body[data-theme="dark"] .student-card,
+body[data-theme="dark"] .assessment-list,
+body[data-theme="dark"] .schedule-item,
+body[data-theme="dark"] .holiday-item,
+body[data-theme="dark"] .settings-card,
+body[data-theme="dark"] .collection-summary,
+body[data-theme="dark"] .dex-item,
+body[data-theme="dark"] .reward-row,
+body[data-theme="dark"] .lesson-selector,
+body[data-theme="dark"] .modal,
+body[data-theme="dark"] .empty-state {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .topbar {
+  background: #181925;
+}
+
+body[data-theme="dark"] .nav-item,
+body[data-theme="dark"] .breadcrumb,
+body[data-theme="dark"] .breadcrumb button,
+body[data-theme="dark"] .section-heading p,
+body[data-theme="dark"] .settings-card-heading p,
+body[data-theme="dark"] .class-card p,
+body[data-theme="dark"] .student-card > p,
+body[data-theme="dark"] .class-card-foot small,
+body[data-theme="dark"] .cloud-status small,
+body[data-theme="dark"] .muted {
+  color: var(--muted);
+}
+
+body[data-theme="dark"] .nav-item:hover,
+body[data-theme="dark"] .nav-item.active {
+  background: var(--purple-light);
+  color: #d8d0ff;
+}
+
+body[data-theme="dark"] .modal-backdrop {
+  background: #070812aa;
+}
+
+body[data-theme="dark"] .modal-form input,
+body[data-theme="dark"] .modal-form select,
+body[data-theme="dark"] .modal-form textarea,
+body[data-theme="dark"] .settings-card input,
+body[data-theme="dark"] .lesson-selector select,
+body[data-theme="dark"] .student-picker {
+  background: #12131f;
+  border-color: #3a3b51;
+  color: var(--ink);
+}
+
+body[data-theme="dark"] .helper-box,
+body[data-theme="dark"] .sync-mini,
+body[data-theme="dark"] .home-note,
+body[data-theme="dark"] .session-bottom,
+body[data-theme="dark"] .dex-art,
+body[data-theme="dark"] .lesson-selector,
+body[data-theme="dark"] .alert.info {
+  background: #222339;
+  border-color: #3b3b55;
+}
+
+body[data-theme="dark"] .session-done {
+  color: #858699;
+  background: #242532;
+}
+
+body[data-theme="dark"] .modal-header p,
+body[data-theme="dark"] .modal-form label {
+  color: #aaa8bd;
+}
+
+.student-egg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: #f8f7fb;
+  color: #a5a1b1;
+  font-size: 9px;
+}
+
+.student-egg-row.has-eggs {
+  background: #fff5df;
+  color: #ad8539;
+}
+
+.egg-open-button {
+  min-height: 27px;
+  padding: 0 9px;
+  background: #f0a75f;
+  color: #fff;
+}
+
+body[data-theme="dark"] .student-egg-row {
+  background: #242532;
+  color: #a7a6b8;
+}
+
+body[data-theme="dark"] .student-egg-row.has-eggs {
+  background: #4a3925;
+  color: #ffd889;
+}

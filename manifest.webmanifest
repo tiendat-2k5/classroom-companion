@@ -1,0 +1,15 @@
+{
+  "name": "Lớp Học Vui - Classroom Companion",
+  "short_name": "Lớp Học Vui",
+  "description": "Quản lý lớp Robotic và Coding, đánh giá và phần thưởng cho học sinh.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ff",
+  "theme_color": "#7461d7",
+  "icons": [
+    { "src": "./assets/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
