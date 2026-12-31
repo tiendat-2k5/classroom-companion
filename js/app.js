@@ -283,7 +283,7 @@ function renderSettings() {
 }
 
 function openAnimalPreview() {
-  const randomEggEntry = '<div class="developer-gacha-entry"><div><b>Mở trứng gacha ngẫu nhiên</b><small>Thử như học sinh, nhưng không lưu kết quả và không áp dụng bảo hiểm.</small></div><button class="btn btn-primary" data-action="preview-random-egg">Mở trứng ${icon('sparkles')}</button></div>';
+  const randomEggEntry = `<div class="developer-gacha-entry"><div><b>Mở trứng gacha ngẫu nhiên</b><small>Thử như học sinh, nhưng không lưu kết quả và không áp dụng bảo hiểm.</small></div><button class="btn btn-primary" data-action="preview-random-egg">Mở trứng ${icon('sparkles')}</button></div>`;
   setTimeout(() => modalRoot.querySelector('.developer-preview-grid')?.insertAdjacentHTML('beforebegin', randomEggEntry), 0);
 
   modal(`${modalHeader('Xem trước toàn bộ thú','Bấm vào một con thú để chạy thử hiệu ứng mở trứng với đúng con đã chọn.')}
