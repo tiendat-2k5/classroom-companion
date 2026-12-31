@@ -136,7 +136,7 @@ Mỗi thú gồm một ảnh và một đối tượng thông tin. Ví dụ mu�
 }
 ```
 
-5. Nếu dùng GitHub Pages, commit cả ảnh và file `animals.js`. Dex tự tăng tổng số thú theo `ANIMALS.length`. Ổn
+5. Nếu dùng GitHub Pages, commit cả ảnh và file `animals.js`. Dex tự tăng tổng số thú theo `ANIMALS.length`.
 
 `rarity` phải là một trong: `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`. Bậc hiếm và xác suất quay được khai báo ở đầu `js/animals.js`. Khi thêm hẳn bậc hiếm mới, cần bổ sung tier trong `RARITIES` và điều chỉnh hàm `rollAnimal`.
 
