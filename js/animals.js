@@ -26,9 +26,10 @@ const descriptions = [
 
 // Khai báo media riêng tại đây. image: null nghĩa là con thú chỉ dùng WebM.
 const ANIMAL_MEDIA = {
-  'animal-26': { image: null, video: './assets/animals/animal_26.webm' },
-  'animal-30': { image: null, video: './assets/animals/animal_30.webm' },
   // 'animal-02': { image: './assets/animals/animal_02.webp', video: './assets/animals/animal_02.webm' }
+  'animal-26': { image: null, video: './assets/animals/animal_26.webm' },
+  
+  'animal-30': { image: null, video: './assets/animals/animal_30.webm' },
 };
 
 const BASE_ANIMALS = names.flatMap((row, r) => row.map((name, c) => {
