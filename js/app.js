@@ -308,6 +308,21 @@ function preloadAnimalVideo(animal) {
   video.load();
 }
 
+function waitForGachaStart(overlay) {
+  return new Promise(resolve => {
+    let started = false;
+    const start = event => {
+      if (started || (event.type === 'pointerdown' && event.button !== 0)) return;
+      started = true;
+      overlay.removeEventListener('pointerdown', start);
+      overlay.removeEventListener('click', start);
+      resolve();
+    };
+    overlay.addEventListener('pointerdown', start);
+    overlay.addEventListener('click', start);
+  });
+}
+
 function activateAnimalVideos(root = document) {
   root.querySelectorAll?.('[data-animal-media]').forEach(media => {
     if (media.dataset.videoReady) return;
@@ -355,11 +370,7 @@ function openDeveloperGachaPreview(animal = null) {
   overlay.addEventListener('click',event=>{if(event.target.closest('[data-action="close-preview"]')) overlay.remove();});
   document.body.appendChild(overlay);
   preloadAnimalVideo(animal);
-  new Promise(resolve => {
-    overlay.addEventListener('click', event => {
-      resolve();
-    });
-  }).then(() => {
+  waitForGachaStart(overlay).then(() => {
     if(state.settings.sound) playShakeSound();
     setTimeout(()=>{
     const eggStage=overlay.querySelector('.egg-stage');
@@ -493,11 +504,7 @@ function openGachaAnimation(cls, student, ticket, returnToClass=false) {
     if (button) { overlay.remove(); currentClassId=button.dataset.class||currentClassId; route=button.dataset.returnView==='class'?'class':'rewards'; classTab='students'; render(); }
   });
   document.body.appendChild(overlay);
-  new Promise(resolve => {
-    overlay.addEventListener('click', event => {
-      resolve();
-    }, { once: true });
-  }).then(() => {
+  waitForGachaStart(overlay).then(() => {
     if(state.settings.sound) playShakeSound();
     const result=completeRoll(cls,student,ticket);
     preloadAnimalVideo(result.animal);

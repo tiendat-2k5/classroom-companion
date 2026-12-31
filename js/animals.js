@@ -27,6 +27,8 @@ const descriptions = [
 // Khai báo media riêng tại đây. image: null nghĩa là con thú chỉ dùng WebM.
 const ANIMAL_MEDIA = {
   // 'animal-02': { image: './assets/animals/animal_02.webp', video: './assets/animals/animal_02.webm' }
+  'animal-24': { image: null, video: './assets/animals/animal_24.webm' },
+  'animal-25': { image: null, video: './assets/animals/animal_25.webm' },
   'animal-27': { image: null, video: './assets/animals/animal_27.webm' },
   'animal-28': { image: null, video: './assets/animals/animal_28.webm' },
   'animal-29': { image: null, video: './assets/animals/animal_29.webm' },

@@ -8,6 +8,11 @@
   filter: drop-shadow(0 0 8px currentColor);
 }
 
+.gacha-overlay {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 .egg-cracks path {
   fill: none;
   stroke: currentColor;
