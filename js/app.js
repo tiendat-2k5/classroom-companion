@@ -283,6 +283,9 @@ function renderSettings() {
 }
 
 function openAnimalPreview() {
+  const randomEggEntry = '<div class="developer-gacha-entry"><div><b>Mở trứng gacha ngẫu nhiên</b><small>Thử như học sinh, nhưng không lưu kết quả và không áp dụng bảo hiểm.</small></div><button class="btn btn-primary" data-action="preview-random-egg">Mở trứng ${icon('sparkles')}</button></div>';
+  setTimeout(() => modalRoot.querySelector('.developer-preview-grid')?.insertAdjacentHTML('beforebegin', randomEggEntry), 0);
+
   modal(`${modalHeader('Xem trước toàn bộ thú','Bấm vào một con thú để chạy thử hiệu ứng mở trứng với đúng con đã chọn.')}
     <div class="developer-preview-grid">${ANIMALS.map(animal=>`<article class="dex-item unlocked" data-action="preview-animal" data-id="${esc(animal.id)}" title="Bấm để xem mở trứng"><div class="dex-art">${animalMediaMarkup(animal)}</div><b>${esc(animal.name)}</b>${rarityBadge(animal.rarity)}</article>`).join('')}</div>`, 'developer-preview-modal');
 }
@@ -292,7 +295,17 @@ function animalMediaMarkup(animal, { animate = false, withSound = true } = {}) {
   const imagePath = animal.image || (number ? `./assets/animals/animal_${number}.webp` : '');
   const video = animate ? (animal.video || '') : '';
   const image = imagePath ? `<img src="${esc(imagePath)}" alt="${esc(animal.name)}">` : '';
-  return `<div class="animal-media" data-animal-media data-video-sound="${withSound?'true':'false'}" data-video-src="${esc(video)}">${image}<video playsinline preload="metadata" aria-label="${esc(animal.name)}"></video></div>`;
+  return `<div class="animal-media" data-animal-media data-video-sound="${withSound?'true':'false'}" data-video-src="${esc(video)}">${image}<video playsinline preload="auto" aria-label="${esc(animal.name)}"></video></div>`;
+}
+
+function preloadAnimalVideo(animal) {
+  if (!animal?.video) return;
+  const video = document.createElement('video');
+  video.preload = 'auto';
+  video.muted = true;
+  video.playsInline = true;
+  video.src = animal.video;
+  video.load();
 }
 
 function activateAnimalVideos(root = document) {
@@ -305,11 +318,18 @@ function activateAnimalVideos(root = document) {
     if (!video || !src) return;
     video.muted = media.dataset.videoSound !== 'true';
     video.src = src;
-    video.addEventListener('loadeddata', () => {
+    let videoShown = false;
+    const showVideo = () => {
+      if (videoShown) return;
+      videoShown = true;
       media.classList.add('has-video');
       applyAnimalGlow(video, media.closest('.gacha-overlay') || media);
-      video.play().catch(() => {});
-    }, { once: true });
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    };
+    video.addEventListener('canplay', showVideo, { once: true });
     video.addEventListener('timeupdate', () => {
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       const loopStart = Math.min(6, Math.max(0, video.duration - 4));
@@ -319,18 +339,29 @@ function activateAnimalVideos(root = document) {
         video.play().catch(() => {});
       }
     });
-    video.addEventListener('error', () => media.classList.add('video-fallback'), { once: true });
+    video.addEventListener('error', () => {
+      media.classList.remove('has-video');
+      media.classList.add('video-fallback');
+    }, { once: true });
     if (image?.complete) applyAnimalGlow(image, media.closest('.gacha-overlay') || media);
   });
 }
 
-function openDeveloperGachaPreview(animal) {
+function openDeveloperGachaPreview(animal = null) {
+  const rolled = animal ? { animal, guaranteed: false } : rollAnimal({ premiumPity: 0, suppressSoftPity: true });
+  animal = rolled.animal;
   const overlay=document.createElement('div'); overlay.className='gacha-overlay developer-gacha-preview'; overlay.id='gacha-overlay';
-  overlay.innerHTML=`<div class="gacha-stage"><div class="gacha-kicker">DEVELOPER PREVIEW</div><h2>Xem thử ${esc(animal.name)}</h2><div class="egg-stage"><div class="egg-halo"></div><svg class="egg-cracks" viewBox="0 0 150 190" aria-hidden="true"><path d="M72 28 61 61 75 79 62 104 78 119 66 157M62 61 42 75M75 79 101 67M78 119 105 137M66 157 48 168"/><path d="M82 35 94 58 84 83 99 101 88 126 98 158M94 58 111 49M84 83 62 78M88 126 114 116"/></svg><div class="egg-object">🥚</div><div class="egg-particles">✦　✧　✦</div></div><p class="gacha-message">Trứng đang rung lắc…</p><div class="gacha-progress"><i></i></div></div>`;
+  overlay.innerHTML=`<div class="gacha-stage"><div class="gacha-kicker">DEVELOPER PREVIEW</div><h2>Xem thử ${esc(animal.name)}</h2><div class="egg-stage"><div class="egg-halo"></div><svg class="egg-cracks" viewBox="0 0 150 190" aria-hidden="true"><path d="M72 28 61 61 75 79 62 104 78 119 66 157M62 61 42 75M75 79 101 67M78 119 105 137M66 157 48 168"/><path d="M82 35 94 58 84 83 99 101 88 126 98 158M94 58 111 49M84 83 62 78M88 126 114 116"/></svg><div class="egg-object">🥚</div><div class="egg-particles">✦　✧　✦</div></div><p class="gacha-message">Trứng đã sẵn sàng. Chạm vào bất kỳ đâu để ấp nở!</p><div class="gacha-progress"><i></i></div></div>`;
   overlay.addEventListener('click',event=>{if(event.target.closest('[data-action="close-preview"]')) overlay.remove();});
   document.body.appendChild(overlay);
-  if(state.settings.sound) playShakeSound();
-  setTimeout(()=>{
+  preloadAnimalVideo(animal);
+  new Promise(resolve => {
+    overlay.addEventListener('click', event => {
+      resolve();
+    });
+  }).then(() => {
+    if(state.settings.sound) playShakeSound();
+    setTimeout(()=>{
     const eggStage=overlay.querySelector('.egg-stage');
     overlay.classList.add(`rarity-${animal.rarity}`); eggStage.classList.add(`rarity-${animal.rarity}`,'cracked');
     overlay.querySelector('.gacha-message').textContent=`Vết nứt đang phát sáng… ${animal.rarity.toUpperCase()}`;
@@ -345,7 +376,8 @@ function openDeveloperGachaPreview(animal) {
         if(state.settings.sound) playCelebrateSound(animal.rarity);
       },850);
     },1000);
-  },2700);
+    },2700);
+  });
 }
 
 async function hydrateAvatarImages() {
@@ -455,15 +487,21 @@ function openChangeStartDateModal(cls) {
 
 function openGachaAnimation(cls, student, ticket, returnToClass=false) {
   const overlay=document.createElement('div'); overlay.className='gacha-overlay'; overlay.id='gacha-overlay';
-  overlay.innerHTML=`<div class="gacha-stage"><div class="gacha-kicker">A LITTLE SURPRISE FOR YOU</div><h2>${esc(student.name)} ơi, cùng mở trứng nhé!</h2><div class="egg-stage"><div class="egg-halo"></div><svg class="egg-cracks" viewBox="0 0 150 190" aria-hidden="true"><path d="M72 28 61 61 75 79 62 104 78 119 66 157M62 61 42 75M75 79 101 67M78 119 105 137M66 157 48 168"/><path d="M82 35 94 58 84 83 99 101 88 126 98 158M94 58 111 49M84 83 62 78M88 126 114 116"/></svg><div class="egg-object">🥚</div><div class="egg-particles">✦　✧　✦</div></div><p class="gacha-message">Trứng đang rung lắc…</p><div class="gacha-progress"><i></i></div></div>`;
+  overlay.innerHTML=`<div class="gacha-stage"><div class="gacha-kicker">A LITTLE SURPRISE FOR YOU</div><h2>${esc(student.name)} ơi, cùng mở trứng nhé!</h2><div class="egg-stage"><div class="egg-halo"></div><svg class="egg-cracks" viewBox="0 0 150 190" aria-hidden="true"><path d="M72 28 61 61 75 79 62 104 78 119 66 157M62 61 42 75M75 79 101 67M78 119 105 137M66 157 48 168"/><path d="M82 35 94 58 84 83 99 101 88 126 98 158M94 58 111 49M84 83 62 78M88 126 114 116"/></svg><div class="egg-object">🥚</div><div class="egg-particles">✦　✧　✦</div></div><p class="gacha-message">Trứng đã sẵn sàng. Chạm vào bất kỳ đâu để ấp nở!</p><div class="gacha-progress"><i></i></div></div>`;
   overlay.addEventListener('click', event => {
     const button=event.target.closest('[data-action="close-gacha"]');
     if (button) { overlay.remove(); currentClassId=button.dataset.class||currentClassId; route=button.dataset.returnView==='class'?'class':'rewards'; classTab='students'; render(); }
   });
   document.body.appendChild(overlay);
-  if(state.settings.sound) playShakeSound();
-  setTimeout(()=>{
+  new Promise(resolve => {
+    overlay.addEventListener('click', event => {
+      resolve();
+    }, { once: true });
+  }).then(() => {
+    if(state.settings.sound) playShakeSound();
     const result=completeRoll(cls,student,ticket);
+    preloadAnimalVideo(result.animal);
+    setTimeout(()=>{
     const animal=result.animal;
     const eggStage=overlay.querySelector('.egg-stage');
     overlay.classList.add(`rarity-${animal.rarity}`);
@@ -483,7 +521,8 @@ function openGachaAnimation(cls, student, ticket, returnToClass=false) {
       persist({rerender:false});
       },850);
     },1000);
-  },2700);
+    },2700);
+  });
 }
 
 function completeRoll(cls, student, ticket) {
@@ -709,6 +748,7 @@ function handleAction(action, el) {
     case 'export-backup': doExportBackup();break;
     case 'preview-animals': openAnimalPreview();break;
     case 'preview-animal': {const animal=ANIMALS.find(item=>item.id===el.dataset.id);if(animal)openDeveloperGachaPreview(animal);break;}
+    case 'preview-random-egg': openDeveloperGachaPreview();break;
     case 'cloud-signout': signOut().then(()=>showToast('Đã đăng xuất Firebase.')).catch(e=>showToast(e.message,'error'));break;
     case 'clear-local': if(confirm('Xóa toàn bộ dữ liệu đang lưu trên thiết bị này? Hãy chắc chắn bạn đã sao lưu.')){localStorage.removeItem('lop-hoc-vui-state-v1');state=freshState();avatarUrls.forEach(u=>URL.revokeObjectURL(u));avatarUrls.clear();closeModal();persist({sync:false});showToast('Đã xóa dữ liệu cục bộ.');}break;
   }
