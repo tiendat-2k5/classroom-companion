@@ -277,20 +277,21 @@ function renderSettings() {
         <form id="gemini-settings-form" class="gemini-form"><label>Worker endpoint<input name="endpoint" type="url" value="${esc(state.settings.geminiEndpoint)}" placeholder="https://your-worker.your-subdomain.workers.dev"></label><label>Mã truy cập Worker<input name="token" type="password" value="${esc(state.settings.geminiToken)}" placeholder="APP_TOKEN đã cấu hình trên Worker"></label><div class="form-actions"><button class="btn btn-primary" type="submit">Lưu thiết lập Gemini</button><span class="muted form-hint">Mặc định model: gemini-3.1-flash-lite</span></div></form>
         <div class="helper-box warning">Chỉ gửi các dữ liệu nhận xét cần thiết, không gửi ảnh học sinh. Khi bật AI, tên học sinh và nội dung nhận xét sẽ được gửi đến Worker và Google Gemini. Không đặt Gemini API key trực tiếp trong mã nguồn GitHub Pages.</div>
       </section>
-      <section class="settings-card wide developer-preview-card"><div class="settings-card-heading"><span class="settings-icon purple">✦</span><div><h3>Xem trước thú dành cho nhà phát triển</h3><p>Xem toàn bộ ảnh thú, kể cả thú chưa mở khóa. Ảnh động sẽ tự chạy trong bảng xem trước.</p></div></div><button class="btn btn-outline" data-action="preview-animals">Mở bảng xem trước</button></section>
+      <section class="settings-card wide developer-preview-card"><div class="settings-card-heading"><span class="settings-icon purple">✦</span><div><h3>Xem trước thú dành cho nhà phát triển</h3><p>Xem toàn bộ ảnh thú, kể cả thú chưa mở khóa. Video chỉ phát sau khi mở trứng.</p></div></div><button class="btn btn-outline" data-action="preview-animals">Mở bảng xem trước</button></section>
       <section class="settings-card wide danger-zone"><div><h3>Xóa toàn bộ dữ liệu trên thiết bị này</h3><p>Chỉ dùng khi đã có bản sao lưu. Thao tác này không tự xóa dữ liệu đã đồng bộ trên Firebase.</p></div><button class="btn btn-danger" data-action="clear-local">Xóa dữ liệu cục bộ</button></section>
     </div>`;
 }
 
 function openAnimalPreview() {
   modal(`${modalHeader('Xem trước toàn bộ thú','Bấm vào một con thú để chạy thử hiệu ứng mở trứng với đúng con đã chọn.')}
-    <div class="developer-preview-grid">${ANIMALS.map(animal=>`<article class="dex-item unlocked" data-action="preview-animal" data-id="${esc(animal.id)}" title="Bấm để xem mở trứng"><div class="dex-art">${animalMediaMarkup(animal, false)}</div><b>${esc(animal.name)}</b>${rarityBadge(animal.rarity)}</article>`).join('')}</div>`, 'developer-preview-modal');
-  activateAnimalVideos();
+    <div class="developer-preview-grid">${ANIMALS.map(animal=>`<article class="dex-item unlocked" data-action="preview-animal" data-id="${esc(animal.id)}" title="Bấm để xem mở trứng"><div class="dex-art">${animalMediaMarkup(animal)}</div><b>${esc(animal.name)}</b>${rarityBadge(animal.rarity)}</article>`).join('')}</div>`, 'developer-preview-modal');
 }
 
-function animalMediaMarkup(animal, withSound = true) {
-  const video = animal.video || '';
-  const image = animal.image ? `<img src="${esc(animal.image)}" alt="${esc(animal.name)}">` : '';
+function animalMediaMarkup(animal, { animate = false, withSound = true } = {}) {
+  const number = animal.id.match(/\d+$/)?.[0]?.padStart(2, '0') || '';
+  const imagePath = animal.image || (number ? `./assets/animals/animal_${number}.webp` : '');
+  const video = animate ? (animal.video || '') : '';
+  const image = imagePath ? `<img src="${esc(imagePath)}" alt="${esc(animal.name)}">` : '';
   return `<div class="animal-media" data-animal-media data-video-sound="${withSound?'true':'false'}" data-video-src="${esc(video)}">${image}<video playsinline preload="metadata" aria-label="${esc(animal.name)}"></video></div>`;
 }
 
@@ -339,7 +340,7 @@ function openDeveloperGachaPreview(animal) {
       overlay.querySelector('.gacha-message').textContent='TING! Một người bạn mới xuất hiện!';
       if(state.settings.sound) playPopSound(animal.rarity);
       setTimeout(()=>{
-        overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">DEVELOPER PREVIEW</div><h2>Đã chọn ${esc(animal.name)}</h2><div class="result-animal">${animalMediaMarkup(animal)}</div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><button class="btn btn-primary result-button" data-action="close-preview">Đóng xem thử ${icon('sparkles')}</button></div>`;
+        overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">DEVELOPER PREVIEW</div><h2>Đã chọn ${esc(animal.name)}</h2><div class="result-animal">${animalMediaMarkup(animal,{animate:true})}</div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><button class="btn btn-primary result-button" data-action="close-preview">Đóng xem thử ${icon('sparkles')}</button></div>`;
         activateAnimalVideos(overlay);
         if(state.settings.sound) playCelebrateSound(animal.rarity);
       },850);
@@ -476,7 +477,7 @@ function openGachaAnimation(cls, student, ticket, returnToClass=false) {
       overlay.querySelector('.gacha-message').textContent='TING! Một người bạn mới xuất hiện!';
       if(state.settings.sound) playPopSound(animal.rarity);
       setTimeout(()=>{
-      overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">${result.guaranteed?'BẢO HIỂM ĐÃ KÍCH HOẠT':'YOU GOT A NEW FRIEND'}</div><h2>${result.duplicate?'Trùng thú! Nhận mảnh sao':'Chúc mừng bạn!'}</h2><div class="result-animal">${animalMediaMarkup(animal)}</div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><div class="duplicate-note">${result.duplicate?`Thú này đã có trong bộ sưu tập. Bạn nhận được +${result.shards} mảnh sao.`:'Đã thêm vào sổ sưu tập của bạn!'}</div><button class="btn btn-primary result-button" data-action="close-gacha" data-return-view="${returnToClass?'class':'rewards'}" data-class="${esc(cls.id)}">${returnToClass?'Về lớp học':'Tuyệt vời!'} ${icon('sparkles')}</button></div>`;
+      overlay.innerHTML=`<div class="gacha-stage result-stage rarity-${animal.rarity}"><div class="result-aura"></div><div class="gacha-kicker">${result.guaranteed?'BẢO HIỂM ĐÃ KÍCH HOẠT':'YOU GOT A NEW FRIEND'}</div><h2>${result.duplicate?'Trùng thú! Nhận mảnh sao':'Chúc mừng bạn!'}</h2><div class="result-animal">${animalMediaMarkup(animal,{animate:true})}</div>${rarityBadge(animal.rarity)}<h3>${esc(animal.name)}</h3><p>${esc(animal.description)}</p><div class="duplicate-note">${result.duplicate?`Thú này đã có trong bộ sưu tập. Bạn nhận được +${result.shards} mảnh sao.`:'Đã thêm vào sổ sưu tập của bạn!'}</div><button class="btn btn-primary result-button" data-action="close-gacha" data-return-view="${returnToClass?'class':'rewards'}" data-class="${esc(cls.id)}">${returnToClass?'Về lớp học':'Tuyệt vời!'} ${icon('sparkles')}</button></div>`;
       activateAnimalVideos(overlay);
       if(state.settings.sound) playCelebrateSound(animal.rarity);
       persist({rerender:false});

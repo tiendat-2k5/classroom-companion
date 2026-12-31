@@ -108,7 +108,7 @@
 
 .animal-media.has-video video {
   opacity: 1;
-  transform: scale(1.5);
+  transform: scale(2.0);
   transform-origin: center;
 }
 .animal-media.has-video img { opacity: 0; }
